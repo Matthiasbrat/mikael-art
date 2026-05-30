@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" data-setting="site_title">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="shop.html">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html">Contact</a>
+      <a href="cart.html" class="cart-link active">Cart<span class="cart-count" data-count="0">0</span></a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="shop.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+  </div>
+
+  <main>
+    <div class="cart-page">
+      <div class="label">Shop</div>
+      <h1>Your Cart</h1>
+
+      <div class="cart-layout" id="cartLayout">
+        <div class="cart-lines" id="cartLines"></div>
+
+        <div class="cart-summary">
+          <h2>Summary</h2>
+          <div class="summary-row"><span>Subtotal</span><span id="subtotal">—</span></div>
+          <div class="summary-row"><span>Shipping</span><span>Calculated after order</span></div>
+          <div class="summary-row total"><span>Total</span><span id="total">—</span></div>
+          <p class="note">Place your order and Mikael will confirm availability, shipping and payment details by email. No payment is taken on this page.</p>
+          <button class="btn btn-dark" id="checkoutBtn">Place Order</button>
+
+          <form class="checkout-form" id="checkoutForm">
+            <div class="form-group">
+              <label for="cname">Full Name</label>
+              <input type="text" id="cname" required autocomplete="name">
+            </div>
+            <div class="form-group">
+              <label for="cemail">Email</label>
+              <input type="email" id="cemail" required autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label for="cphone">Phone (optional)</label>
+              <input type="tel" id="cphone" autocomplete="tel">
+            </div>
+            <div class="form-group">
+              <label for="caddr">Shipping Address</label>
+              <textarea id="caddr" rows="3" autocomplete="street-address"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="cnotes">Notes (optional)</label>
+              <textarea id="cnotes" rows="2"></textarea>
+            </div>
+            <div class="form-error" id="checkoutError"></div>
+            <button type="submit" class="btn btn-dark" id="submitOrderBtn" style="cursor:pointer;">Submit Order</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="order-confirm" id="orderConfirm">
+        <h2>Thank you — your order is in.</h2>
+        <p>Order <strong id="confirmId"></strong> has been received. Mikael will be in touch shortly by email to confirm availability, shipping and payment. A copy of these details has been noted against your name.</p>
+        <p style="margin-top:24px;"><a href="shop.html" class="btn">Continue Browsing</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© <span data-year>2024</span> <span data-setting="site_title">Mikael</span>. All rights reserved.</span>
+    <div class="footer-links">
+      <a data-setting="instagram_url" data-setting-attr="href" href="#"><span data-setting="instagram">Instagram</span></a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const linesEl = document.getElementById('cartLines');
+    const layoutEl = document.getElementById('cartLayout');
+    let catalog = {}; // id -> product
+
+    function thumb(p) {
+      if (p.image) {
+        const img = document.createElement('img');
+        img.className = 'thumb'; img.src = p.image; img.alt = p.title;
+        return img;
+      }
+      const d = document.createElement('div');
+      d.className = 'thumb-ph art-placeholder ' + (p.placeholder || 'art-1');
+      return d;
+    }
+
+    async function render() {
+      const cart = Mikael.getCart();
+      // Load fresh product data so prices/availability are authoritative.
+      let products = [];
+      try { products = await Mikael.api('/api/products'); } catch (e) {}
+      catalog = {};
+      products.forEach((p) => { catalog[p.id] = p; });
+
+      linesEl.innerHTML = '';
+      let subtotal = 0;
+      let currency = 'EUR';
+      let valid = 0;
+
+      cart.forEach((item) => {
+        const p = catalog[item.id];
+        if (!p) { Mikael.removeFromCart(item.id); return; }
+        // Drop items that became unavailable.
+        if (p.price == null || (p.type === 'original' && p.status === 'sold')) {
+          Mikael.removeFromCart(item.id);
+          return;
+        }
+        currency = p.currency || currency;
+        const qty = p.type === 'original' ? 1 : item.quantity;
+        subtotal += p.price * qty;
+        valid++;
+
+        const line = document.createElement('div');
+        line.className = 'cart-line';
+        line.appendChild(thumb(p));
+
+        const mid = document.createElement('div');
+        const meta = [p.year, p.medium, p.dimensions].filter(Boolean).join(' · ');
+        mid.innerHTML = '<div class="line-title"></div><div class="line-meta"></div>' +
+          (p.type === 'original' ? '' : '<div class="line-meta">Qty: ' + qty + '</div>');
+        mid.querySelector('.line-title').textContent = p.title;
+        mid.querySelector('.line-meta').textContent = meta;
+        const rm = document.createElement('button');
+        rm.className = 'line-remove'; rm.textContent = 'Remove';
+        rm.addEventListener('click', () => { Mikael.removeFromCart(p.id); render(); });
+        mid.appendChild(rm);
+        line.appendChild(mid);
+
+        const price = document.createElement('div');
+        price.className = 'line-price';
+        price.textContent = Mikael.fmtMoney(p.price * qty, currency);
+        line.appendChild(price);
+
+        linesEl.appendChild(line);
+      });
+
+      document.getElementById('subtotal').textContent = valid ? Mikael.fmtMoney(subtotal, currency) : '—';
+      document.getElementById('total').textContent = valid ? Mikael.fmtMoney(subtotal, currency) : '—';
+
+      if (!valid) {
+        linesEl.innerHTML = '<div class="cart-empty">Your cart is empty. <a href="shop.html" style="text-decoration:underline;">Browse the shop →</a></div>';
+        document.getElementById('checkoutBtn').style.display = 'none';
+      } else {
+        document.getElementById('checkoutBtn').style.display = '';
+      }
+      Mikael.updateCartBadges();
+    }
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      document.getElementById('checkoutForm').classList.add('open');
+      document.getElementById('checkoutBtn').style.display = 'none';
+      document.getElementById('cname').focus();
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('checkoutError');
+      err.classList.remove('show');
+      const btn = document.getElementById('submitOrderBtn');
+      btn.disabled = true; btn.textContent = 'Submitting…';
+
+      const payload = {
+        items: Mikael.getCart().map((i) => ({ id: i.id, quantity: i.quantity })),
+        customer: {
+          name: document.getElementById('cname').value.trim(),
+          email: document.getElementById('cemail').value.trim(),
+          phone: document.getElementById('cphone').value.trim(),
+          address: document.getElementById('caddr').value.trim(),
+          notes: document.getElementById('cnotes').value.trim()
+        }
+      };
+
+      try {
+        const res = await Mikael.api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
+        Mikael.clearCart();
+        layoutEl.style.display = 'none';
+        document.getElementById('confirmId').textContent = '#' + res.orderId;
+        document.getElementById('orderConfirm').classList.add('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (ex) {
+        err.textContent = ex.message; err.classList.add('show');
+        btn.disabled = false; btn.textContent = 'Submit Order';
+        render(); // refresh in case an item sold out
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

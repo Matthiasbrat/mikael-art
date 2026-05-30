@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" data-setting="site_title">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="shop.html" class="active">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html">Contact</a>
+      <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="shop.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+  </div>
+
+  <main>
+    <div class="page-intro">
+      <p>Become a collector.</p>
+      <h2>Start by selecting a piece below.</h2>
+    </div>
+
+    <div class="prints-grid" id="shopGrid"></div>
+
+    <div style="padding: 48px 32px; border-top: 1px solid var(--border);">
+      <p style="font-size:13px; color:var(--gray); line-height:1.8; max-width:480px;">
+        Prints are produced in limited editions of 20 — each hand-signed, numbered, and supplied with a certificate of authenticity. Original paintings are unique. Questions about a piece? <a href="contact.html" style="text-decoration:underline;">Get in touch</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© <span data-year>2024</span> <span data-setting="site_title">Mikael</span>. All rights reserved.</span>
+    <div class="footer-links">
+      <a data-setting="instagram_url" data-setting-attr="href" href="#"><span data-setting="instagram">Instagram</span></a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById('shopGrid');
+
+    function artNode(p) {
+      if (p.image) {
+        const img = document.createElement('img');
+        img.src = p.image; img.alt = p.title; img.loading = 'lazy';
+        return img;
+      }
+      const div = document.createElement('div');
+      div.className = 'art-placeholder ' + (p.placeholder || 'art-1');
+      div.style.cssText = 'width:100%;height:100%;min-height:400px;';
+      return div;
+    }
+
+    async function loadShop() {
+      let items = [];
+      try { items = await Mikael.api('/api/products'); } catch (e) {}
+      // Only sellable items: have a price and are not hidden.
+      items = items.filter((p) => p.price != null);
+      grid.innerHTML = '';
+      if (!items.length) {
+        grid.innerHTML = '<p style="padding:40px 32px;color:#888;">Nothing for sale right now — please check back soon.</p>';
+        return;
+      }
+      items.forEach((p) => {
+        const sold = p.type === 'original' && p.status === 'sold';
+        const card = document.createElement('div');
+        card.className = 'print-item';
+        const imageWrap = document.createElement('div');
+        imageWrap.className = 'print-image';
+        imageWrap.appendChild(artNode(p));
+        card.appendChild(imageWrap);
+
+        const info = document.createElement('div');
+        info.className = 'print-info';
+        const meta = [p.medium, p.dimensions].filter(Boolean).join(' · ');
+        info.innerHTML =
+          '<h3></h3><div class="medium"></div>' +
+          '<div class="price-row"><span class="price"></span></div>';
+        info.querySelector('h3').textContent = p.title;
+        info.querySelector('.medium').textContent = meta;
+        info.querySelector('.price').textContent = Mikael.fmtMoney(p.price, p.currency);
+
+        const row = info.querySelector('.price-row');
+        if (sold) {
+          const s = document.createElement('span');
+          s.className = 'sold-label'; s.textContent = 'Sold';
+          row.appendChild(s);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'btn'; btn.textContent = 'Add to cart';
+          btn.addEventListener('click', () => {
+            Mikael.addToCart(p.id, p.type);
+            Mikael.toast('Added to cart — ' + p.title);
+            btn.textContent = 'Added ✓'; btn.classList.add('added');
+            setTimeout(() => { btn.textContent = 'Add to cart'; btn.classList.remove('added'); }, 1400);
+          });
+          row.appendChild(btn);
+        }
+        card.appendChild(info);
+        grid.appendChild(card);
+      });
+    }
+    loadShop();
+  </script>
+</body>
+</html>

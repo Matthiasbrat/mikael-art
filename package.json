@@ -1,0 +1,20 @@
+{
+  "name": "mikael-art",
+  "version": "1.0.0",
+  "description": "Mikael — artist portfolio and shop with back office",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^2.1.1"
+  }
+}

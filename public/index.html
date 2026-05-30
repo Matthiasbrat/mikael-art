@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mikael — Artist</title>
+  <meta name="description" content="Mikael — visual artist. Original paintings and limited edition prints.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" data-setting="site_title">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html" class="active">Works</a>
+      <a href="shop.html">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html">Contact</a>
+      <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="shop.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-image"><div class="placeholder-art art-1"></div></div>
+      <div class="hero-content">
+        <span class="tagline" data-setting="tagline">Visual Artist</span>
+        <h1>Works by<br><span data-setting="site_title">Mikael</span></h1>
+        <p>Original paintings and limited edition prints. Each piece is an investigation into the quiet spaces between memory and presence.</p>
+        <a href="shop.html" class="btn">View Prints &amp; Shop</a>
+      </div>
+    </section>
+
+    <section class="gallery-section">
+      <div class="section-header">
+        <h2>Selected Works</h2>
+        <span class="section-count" id="workCount"></span>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lightboxClose">×</span>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" alt="" style="display:none">
+      <div class="lightbox-placeholder" id="lightboxPlaceholder" style="width:360px;height:420px;"></div>
+      <div class="lightbox-info">
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="copyright">© <span data-year>2024</span> <span data-setting="site_title">Mikael</span>. All rights reserved.</span>
+    <div class="footer-links">
+      <a data-setting="instagram_url" data-setting-attr="href" href="#"><span data-setting="instagram">Instagram</span></a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById('galleryGrid');
+    const lb = document.getElementById('lightbox');
+
+    function artNode(p) {
+      if (p.image) {
+        const img = document.createElement('img');
+        img.src = p.image; img.alt = p.title; img.loading = 'lazy';
+        return img;
+      }
+      const div = document.createElement('div');
+      div.className = 'art-placeholder ' + (p.placeholder || 'art-1');
+      return div;
+    }
+
+    function openLightbox(p) {
+      document.getElementById('lightboxTitle').textContent = p.title;
+      const bits = [p.year, p.medium, p.dimensions].filter(Boolean).join(' · ');
+      document.getElementById('lightboxDesc').textContent =
+        (p.status === 'sold' ? 'Sold · ' : '') + bits + (p.description ? '\n\n' + p.description : '');
+      const img = document.getElementById('lightboxImg');
+      const ph = document.getElementById('lightboxPlaceholder');
+      if (p.image) {
+        img.src = p.image; img.style.display = ''; ph.style.display = 'none';
+      } else {
+        img.style.display = 'none'; ph.style.display = '';
+        ph.className = 'lightbox-placeholder ' + (p.placeholder || 'art-1');
+      }
+      lb.classList.add('open');
+    }
+    function closeLightbox() { lb.classList.remove('open'); }
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    async function loadGallery() {
+      let works = [];
+      try { works = await Mikael.api('/api/products?type=original'); } catch (e) {}
+      document.getElementById('workCount').textContent =
+        works.length + (works.length === 1 ? ' work' : ' works');
+      grid.innerHTML = '';
+      works.forEach((p) => {
+        const item = document.createElement('div');
+        item.className = 'gallery-item';
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'gallery-image';
+        imgWrap.appendChild(artNode(p));
+        item.appendChild(imgWrap);
+        if (p.status === 'sold') {
+          const b = document.createElement('span');
+          b.className = 'badge sold'; b.textContent = 'Sold';
+          item.appendChild(b);
+        }
+        const meta = document.createElement('div');
+        meta.className = 'gallery-meta';
+        meta.innerHTML = '<div class="title"></div><div class="year"></div>';
+        meta.querySelector('.title').textContent = p.title;
+        meta.querySelector('.year').textContent = p.year || '';
+        item.appendChild(meta);
+        item.addEventListener('click', () => openLightbox(p));
+        grid.appendChild(item);
+      });
+      if (!works.length) grid.innerHTML = '<p style="padding:40px 32px;color:#888;">No works yet.</p>';
+    }
+    loadGallery();
+  </script>
+</body>
+</html>

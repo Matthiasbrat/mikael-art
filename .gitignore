@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.env
+data.db
+data.db-journal
+data.db-wal
+data.db-shm
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store

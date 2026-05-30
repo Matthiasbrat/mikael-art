@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Back Office — Mikael</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Mikael</div>
+      <nav>
+        <a data-view="dashboard">Dashboard</a>
+        <a data-view="works">Works</a>
+        <a data-view="orders">Orders <span class="nav-badge" id="badgeOrders" data-count="0">0</span></a>
+        <a data-view="inquiries">Inquiries <span class="nav-badge" id="badgeInquiries" data-count="0">0</span></a>
+        <a data-view="settings">Settings</a>
+      </nav>
+      <div class="side-foot">
+        <a href="/" target="_blank">View site ↗</a>
+        <a id="logoutLink">Sign out</a>
+      </div>
+    </aside>
+
+    <main class="content" id="view"><!-- rendered by admin.js --></main>
+  </div>
+
+  <!-- Slide-over drawer for editors/detail -->
+  <div class="overlay" id="overlay">
+    <div class="drawer" id="drawer"></div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

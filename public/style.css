@@ -705,3 +705,120 @@ footer .footer-links a {
   .lightbox-inner { flex-direction: column; align-items: flex-start; }
   .lightbox-inner img { max-width: 90vw; max-height: 60vh; }
 }
+
+/* ─── CART LINK / BADGE ─── */
+.cart-link { position: relative; }
+.cart-count {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--white);
+  background: var(--black);
+  border-radius: 9px;
+  vertical-align: middle;
+}
+.cart-count[data-count="0"] { display: none; }
+
+/* ─── STATUS BADGES ─── */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  color: var(--gray);
+}
+.badge.sold { color: #b23; border-color: #e2bcc4; }
+.gallery-item .badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: var(--white);
+  z-index: 2;
+}
+
+/* ─── SHOP: add-to-cart row ─── */
+.print-info .price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.print-info .sold-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b23;
+}
+.btn.added { background: var(--black); color: var(--white); }
+.btn[disabled] { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+/* ─── CART PAGE ─── */
+.cart-page { max-width: 1000px; margin: 0 auto; padding: 72px 32px 100px; }
+.cart-page h1 { font-size: 32px; font-weight: 300; margin-bottom: 8px; }
+.cart-page .label {
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gray); margin-bottom: 16px;
+}
+.cart-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; margin-top: 40px; }
+
+.cart-lines { display: flex; flex-direction: column; }
+.cart-line {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-line .thumb { width: 72px; height: 72px; object-fit: cover; background: var(--light-gray); }
+.cart-line .thumb-ph { width: 72px; height: 72px; }
+.cart-line .line-title { font-size: 14px; margin-bottom: 4px; }
+.cart-line .line-meta { font-size: 12px; color: var(--gray); }
+.cart-line .line-price { font-size: 14px; text-align: right; white-space: nowrap; }
+.cart-line .line-remove {
+  display: block; margin-top: 6px; font-size: 11px; color: var(--gray);
+  text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; background: none; border: none; padding: 0;
+}
+.cart-line .line-remove:hover { color: #b23; }
+.cart-empty { padding: 40px 0; color: var(--gray); font-size: 15px; }
+
+.cart-summary { background: var(--light-gray); padding: 32px; align-self: start; }
+.cart-summary h2 { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 24px; }
+.summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; }
+.summary-row.total { font-size: 16px; font-weight: 500; padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--border); }
+.cart-summary .note { font-size: 12px; color: var(--gray); line-height: 1.6; margin: 20px 0 24px; }
+.cart-summary .btn { width: 100%; text-align: center; cursor: pointer; }
+
+.checkout-form { margin-top: 32px; display: none; flex-direction: column; gap: 18px; }
+.checkout-form.open { display: flex; }
+
+.order-confirm { display: none; padding: 48px 0; }
+.order-confirm.open { display: block; }
+.order-confirm h2 { font-size: 24px; font-weight: 300; margin-bottom: 16px; }
+.order-confirm p { font-size: 15px; color: #444; line-height: 1.7; max-width: 460px; }
+
+@media (max-width: 800px) {
+  .cart-layout { grid-template-columns: 1fr; gap: 32px; }
+}
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--black); color: var(--white);
+  font-size: 13px; letter-spacing: 0.03em;
+  padding: 13px 22px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 300;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.form-error { color: #b23; font-size: 13px; display: none; }
+.form-error.show { display: block; }

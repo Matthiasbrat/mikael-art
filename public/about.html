@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" data-setting="site_title">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="shop.html">Prints</a>
+      <a href="about.html" class="active">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html">Contact</a>
+      <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="shop.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+  </div>
+
+  <main>
+    <div class="about-grid">
+      <div class="about-image"><div class="portrait-placeholder"></div></div>
+      <div class="about-content">
+        <div class="label">Biography</div>
+        <h2 data-setting="site_title">Mikael</h2>
+        <div id="bioText"></div>
+        <div style="margin-top:40px; display:flex; gap:20px; flex-wrap:wrap;">
+          <a href="shop.html" class="btn">View Shop</a>
+          <a href="contact.html" class="btn">Get in Touch</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© <span data-year>2024</span> <span data-setting="site_title">Mikael</span>. All rights reserved.</span>
+    <div class="footer-links">
+      <a data-setting="instagram_url" data-setting-attr="href" href="#"><span data-setting="instagram">Instagram</span></a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (async function () {
+      let s = {};
+      try { s = await Mikael.api('/api/settings'); } catch (e) {}
+      const bio = s.bio || '';
+      const container = document.getElementById('bioText');
+      container.innerHTML = '';
+      bio.split(/\n\s*\n/).forEach((para) => {
+        if (!para.trim()) return;
+        const p = document.createElement('p');
+        p.textContent = para.trim();
+        container.appendChild(p);
+      });
+    })();
+  </script>
+</body>
+</html>

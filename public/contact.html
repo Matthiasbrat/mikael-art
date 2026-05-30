@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" data-setting="site_title">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="shop.html">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html" class="active">Contact</a>
+      <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="shop.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html" class="cart-link">Cart<span class="cart-count" data-count="0">0</span></a>
+  </div>
+
+  <main>
+    <div class="contact-page">
+      <div class="label">Get in Touch</div>
+      <h1>Contact</h1>
+
+      <form class="contact-form" id="contactForm">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <select id="subject" name="subject">
+            <option value="">Select a subject</option>
+            <option value="Prints & Limited Editions">Prints &amp; Limited Editions</option>
+            <option value="Original Works">Original Works</option>
+            <option value="Commission Inquiry">Commission Inquiry</option>
+            <option value="Press & Media">Press &amp; Media</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <div class="form-error" id="contactError"></div>
+        <button type="submit" class="btn btn-dark" id="contactSubmit" style="border:none; cursor:pointer; font-family:inherit;">Send Message</button>
+      </form>
+
+      <div id="successMsg" style="display:none; margin-top:24px; font-size:15px; color:#555; line-height:1.7;">
+        Thank you — your message has been sent. Mikael will be in touch shortly.
+      </div>
+
+      <div class="contact-info">
+        <a data-setting="contact_email" data-setting-attr="href" href="mailto:hello@mikael-art.com">
+          <span class="ci-label">Email</span><span data-setting="contact_email">hello@mikael-art.com</span>
+        </a>
+        <a data-setting="instagram_url" data-setting-attr="href" href="#" target="_blank" rel="noopener">
+          <span class="ci-label">Instagram</span><span data-setting="instagram">@mikael.art</span>
+        </a>
+        <a href="#">
+          <span class="ci-label">Studio</span><span data-setting="location">Europe</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© <span data-year>2024</span> <span data-setting="site_title">Mikael</span>. All rights reserved.</span>
+    <div class="footer-links">
+      <a data-setting="instagram_url" data-setting-attr="href" href="#"><span data-setting="instagram">Instagram</span></a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Pre-fill the email href once settings load (data-setting handles text; fix mailto).
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const s = await Mikael.api('/api/settings');
+        if (s.contact_email) {
+          const a = document.querySelector('a[data-setting="contact_email"]');
+          if (a) a.setAttribute('href', 'mailto:' + s.contact_email);
+        }
+      } catch (e) {}
+    });
+
+    // Pre-fill subject from URL (?print=Title) when arriving from the shop.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print')) {
+      document.getElementById('subject').value = 'Prints & Limited Editions';
+      document.getElementById('message').value =
+        'I am interested in "' + params.get('print') + '". Please send me more information about availability and pricing.';
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('contactError');
+      err.classList.remove('show');
+      const btn = document.getElementById('contactSubmit');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        subject: document.getElementById('subject').value,
+        message: document.getElementById('message').value.trim()
+      };
+      try {
+        await Mikael.api('/api/inquiries', { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('contactForm').style.display = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+      } catch (ex) {
+        err.textContent = ex.message; err.classList.add('show');
+        btn.disabled = false; btn.textContent = 'Send Message';
+      }
+    });
+  </script>
+</body>
+</html>
