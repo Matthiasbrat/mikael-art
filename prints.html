@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prints — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="prints.html" class="active">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html">Contact</a>
+      <div class="nav-social">
+        <a href="#" aria-label="Instagram">Instagram</a>
+      </div>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="prints.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="#">Instagram</a>
+  </div>
+
+  <main>
+    <div class="page-intro">
+      <p>Become a collector.</p>
+      <h2>Start by selecting a print below.</h2>
+    </div>
+
+    <div class="prints-grid">
+
+      <div class="print-item">
+        <div class="print-image">
+          <div class="art-placeholder art-1" style="width:100%;height:100%;min-height:400px;"></div>
+        </div>
+        <div class="print-info">
+          <h3>Solitude No. 1</h3>
+          <div class="medium">Giclée print on 310gsm archival paper</div>
+          <div class="price">From €180</div>
+          <a href="contact.html?print=Solitude+No.+1" class="btn">Inquire</a>
+        </div>
+      </div>
+
+      <div class="print-item">
+        <div class="print-image">
+          <div class="art-placeholder art-2" style="width:100%;height:100%;min-height:400px;"></div>
+        </div>
+        <div class="print-info">
+          <h3>Still Water</h3>
+          <div class="medium">Giclée print on 310gsm archival paper</div>
+          <div class="price">From €160</div>
+          <a href="contact.html?print=Still+Water" class="btn">Inquire</a>
+        </div>
+      </div>
+
+      <div class="print-item">
+        <div class="print-image">
+          <div class="art-placeholder art-3" style="width:100%;height:100%;min-height:400px;"></div>
+        </div>
+        <div class="print-info">
+          <h3>Morning Light</h3>
+          <div class="medium">Giclée print on 310gsm archival paper</div>
+          <div class="price">From €200</div>
+          <a href="contact.html?print=Morning+Light" class="btn">Inquire</a>
+        </div>
+      </div>
+
+      <div class="print-item">
+        <div class="print-image">
+          <div class="art-placeholder art-4" style="width:100%;height:100%;min-height:400px;"></div>
+        </div>
+        <div class="print-info">
+          <h3>Bloom</h3>
+          <div class="medium">Giclée print on 310gsm archival paper</div>
+          <div class="price">From €150</div>
+          <a href="contact.html?print=Bloom" class="btn">Inquire</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="padding: 48px 32px; border-top: 1px solid var(--border);">
+      <p style="font-size:13px; color:var(--gray); line-height:1.8; max-width:480px;">
+        All prints are produced in limited editions of 20. Each print is hand-signed and numbered by the artist, and comes with a certificate of authenticity. Available in multiple sizes — contact for details.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© 2024 Mikael. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

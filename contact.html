@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Mikael</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Mikael</a>
+    <nav class="desktop-nav">
+      <a href="index.html">Works</a>
+      <a href="prints.html">Prints</a>
+      <a href="about.html">About</a>
+      <a href="cv.html">CV</a>
+      <a href="contact.html" class="active">Contact</a>
+      <div class="nav-social">
+        <a href="#" aria-label="Instagram">Instagram</a>
+      </div>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Works</a>
+    <a href="prints.html">Prints</a>
+    <a href="about.html">About</a>
+    <a href="cv.html">CV</a>
+    <a href="contact.html">Contact</a>
+    <a href="#">Instagram</a>
+  </div>
+
+  <main>
+    <div class="contact-page">
+      <div class="label">Get in Touch</div>
+      <h1>Contact</h1>
+
+      <form class="contact-form" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <select id="subject" name="subject">
+            <option value="">Select a subject</option>
+            <option value="prints">Prints &amp; Limited Editions</option>
+            <option value="original">Original Works</option>
+            <option value="commission">Commission Inquiry</option>
+            <option value="press">Press &amp; Media</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark" style="border:none; cursor:pointer; font-family:inherit;">Send Message</button>
+      </form>
+
+      <div id="successMsg" style="display:none; margin-top:24px; font-size:14px; color:#555;">
+        Thank you — your message has been sent. I'll be in touch shortly.
+      </div>
+
+      <div class="contact-info">
+        <a href="mailto:hello@mikael-art.com">
+          <span class="ci-label">Email</span>
+          hello@mikael-art.com
+        </a>
+        <a href="#" target="_blank" rel="noopener">
+          <span class="ci-label">Instagram</span>
+          @mikael.art
+        </a>
+        <a href="#">
+          <span class="ci-label">Studio</span>
+          Europe
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="copyright">© 2024 Mikael. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+
+    // Pre-fill subject from URL param (e.g. from prints page)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print')) {
+      const sel = document.getElementById('subject');
+      sel.value = 'prints';
+      document.getElementById('message').value = 'I am interested in a print of "' + params.get('print') + '". Please send me more information about available sizes and pricing.';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('successMsg').style.display = 'block';
+      e.target.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
